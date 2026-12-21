@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI EDGE: Radar Edition - December 21, 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .header-font { font-family: 'Space Grotesk', sans-serif; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 25px 50px -12px rgb(139 92 246 / 0.2); }
+        .card.hidden { display: none !important; }
+        .neon-text { text-shadow: 0 0 15px rgb(139 92 246), 0 0 30px rgb(139 92 246); }
+        .story-badge { background: linear-gradient(90deg, rgb(139 92 246), rgb(167 139 250)); }
+        .filter-btn.active { border-color: rgb(139 92 246) !important; color: rgb(167 139 250) !important; background: rgba(139, 92, 246, 0.1) !important; }
+        .tool-filter-btn.active { border-color: rgb(16 185 129) !important; color: rgb(52 211 153) !important; background: rgba(16, 185, 129, 0.1) !important; }
+        .insight.expanded .expand-icon { transform: rotate(180deg); }
+
+        /* Share Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #18181b; border: 1px solid rgba(139,92,246,0.3); border-radius: 24px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid #27272a; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { color: #a78bfa; font-size: 1.1em; font-weight: 600; }
+        .modal-close { background: none; border: none; color: #71717a; font-size: 1.5em; cursor: pointer; }
+        .modal-close:hover { color: #fff; }
+        .modal-body { padding: 24px; }
+        .platform-toggle { display: flex; gap: 10px; margin-bottom: 15px; }
+        .platform-btn { flex: 1; padding: 10px; border: 1px solid #3f3f46; background: transparent; color: #a1a1aa; cursor: pointer; border-radius: 12px; font-weight: 600; font-size: 0.9em; }
+        .platform-btn.active { border-color: #8b5cf6; background: rgba(139,92,246,0.1); color: #c4b5fd; }
+        .platform-btn.linkedin.active { border-color: #0077b5; background: rgba(0,119,181,0.1); color: #38bdf8; }
+        .length-toggle { display: flex; gap: 10px; margin-bottom: 15px; }
+        .length-btn { padding: 8px 15px; border: 1px solid #3f3f46; background: transparent; color: #71717a; cursor: pointer; border-radius: 10px; font-size: 0.85em; }
+        .length-btn.active { border-color: #a78bfa; color: #a78bfa; }
+        .post-preview { background: #09090b; border: 1px solid #27272a; border-radius: 16px; padding: 16px; min-height: 180px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        .post-preview.linkedin { border-left: 3px solid #0077b5; }
+        .post-preview.x { border-left: 3px solid #fff; }
+        .post-headline { font-weight: bold; font-size: 1.05em; margin-bottom: 10px; color: #fff; }
+        .post-intro { margin-bottom: 10px; color: #a1a1aa; }
+        .post-news { margin-bottom: 10px; color: #71717a; }
+        .post-implications { margin: 10px 0; padding-left: 0; list-style: none; }
+        .post-implications li { margin: 4px 0; color: #a1a1aa; }
+        .post-implications li::before { content: "→ "; color: #a78bfa; }
+        .post-cta { margin-top: 10px; color: #a78bfa; font-style: italic; }
+        .post-hashtags { margin-top: 10px; color: #6366f1; font-size: 0.9em; }
+        .post-source { margin-top: 10px; color: #52525b; font-size: 0.85em; word-break: break-all; }
+        .image-toggle { display: flex; gap: 8px; align-items: center; margin-bottom: 15px; flex-wrap: wrap; }
+        .toggle-label { color: #a78bfa; font-size: 0.9em; }
+        .image-btn { padding: 6px 12px; border: 1px solid #3f3f46; background: transparent; color: #71717a; cursor: pointer; border-radius: 10px; font-size: 0.8em; }
+        .image-btn.active { border-color: #22c55e; color: #22c55e; }
+        .image-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .image-preview-container { margin: 15px 0; text-align: center; background: #09090b; border-radius: 16px; padding: 15px; }
+        .image-preview-container img { max-width: 100%; border-radius: 12px; }
+        .generate-ai-btn { margin-top: 10px; padding: 10px 20px; background: #7c3aed; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; }
+        .generate-ai-btn:hover { background: #6d28d9; }
+        .ai-loading { color: #a78bfa; margin-top: 10px; font-size: 0.9em; }
+        .action-buttons { display: flex; gap: 10px; margin-top: 15px; }
+        .copy-btn { flex: 1; padding: 12px; background: #22c55e; color: white; border: none; border-radius: 12px; cursor: pointer; font-size: 0.95em; font-weight: 600; }
+        .copy-btn:hover { background: #16a34a; }
+        .copy-btn.copied { background: #a78bfa; color: #fff; }
+        .download-btn { flex: 1; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 12px; cursor: pointer; font-size: 0.95em; font-weight: 600; }
+        .download-btn:hover { background: #2563eb; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <div class="bg-zinc-900 border-b border-zinc-800 px-8 py-3 flex items-center justify-between"><a href="https://www.michaelkristof.com" target="_blank" class="text-zinc-400 hover:text-violet-400 no-underline font-medium text-xs transition-colors">michaelkristof.com</a><a href="https://www.michaelkristof.com/ai-edge-newsletter/" target="_blank" class="bg-violet-600 hover:bg-violet-500 text-white no-underline font-semibold text-xs px-4 py-2 rounded-lg transition-colors">Subscribe for Free →</a></div>
+    <div class="max-w-7xl mx-auto">
+        <!-- HEADER -->
+        <header class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-50">
+            <div class="px-8 py-5 flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-x-4">
+                    <div class="w-10 h-10 bg-violet-600 rounded-2xl flex items-center justify-center text-2xl">🔍</div>
+                    <div>
+                        <p class="header-font text-sm font-semibold text-violet-400 uppercase tracking-widest mb-0">AI EDGE</p>
+                        <h1 class="header-font text-3xl font-bold tracking-tighter text-white leading-none">Radar Edition</h1>
+                        <p class="text-zinc-500 text-xs mt-1">December 21, 2026</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    
+                    <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-600 text-zinc-300 bg-transparent cursor-pointer hover:border-violet-500 hover:text-violet-400 transition-colors active" onclick="filterByTheme('all')">All</button>
+                    <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-violet-500 hover:text-violet-400 transition-colors" onclick="filterByTheme('agents')">Agents</button>
+                    <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-violet-500 hover:text-violet-400 transition-colors" onclick="filterByTheme('money')">Funding</button>
+                    <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-violet-500 hover:text-violet-400 transition-colors" onclick="filterByTheme('competition')">Competition</button>
+                    <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-violet-500 hover:text-violet-400 transition-colors" onclick="filterByTheme('agi')">AGI</button>
+                    <button class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-violet-500 hover:text-violet-400 transition-colors" onclick="filterByTheme('enterprise')">Enterprise</button>
+    
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <div class="p-8">
+            <div class="flex items-end justify-between mb-8">
+                <div>
+                    <div class="inline-flex items-center gap-x-3 bg-zinc-900 text-zinc-400 text-xs tracking-widest px-5 py-2 rounded-3xl">
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                        <span>TOP 25 STORIES · LAST 24H</span>
+                    </div>
+                    <h2 class="header-font text-4xl font-bold tracking-tighter mt-3">What the AI world is talking about</h2>
+                </div>
+                <div class="flex items-center gap-x-2 bg-zinc-900 px-4 py-2 rounded-3xl border border-violet-500/30 text-sm">
+                    <div class="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="font-medium text-emerald-400 text-xs">LIVE · 21 DEC 2026</span>
+                </div>
+            </div>
+
+            <!-- STORIES GRID -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="562f6eb0" data-themes="competition,enterprise,agi">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#1</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Anthropic</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Anthropic blocks Claude from helping build rival LLMs</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Anthropic is restricting its public Claude models from assisting with pretraining research on large language models, citing fears that algorithmic efficiency gains could spread too fast and help China catch up. The lab is also delaying its next major pretraining run by at least six weeks and testing a 14-day waiting period before pointing new frontier models at capabilities research. Critics argue the move concentrates power among frontier labs since Anthropic's internal models won't face the same limits.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Anthropic is delaying its next major pretraining run by at least six weeks and testing a 14-day waiting period before new frontier models can run capabilities research.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.anthropic.com/news/expanding-safeguards-ai-research' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="8b0c0f77" data-themes="competition">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#2</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Openai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">OpenAI launches GPT-Live-1.2 with live video</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">OpenAI launched GPT-Live-1.2, its most capable voice model yet, adding full-duplex video so ChatGPT can watch and interpret live video while simultaneously listening and responding. The model supports 41 voices across 11 languages and is now the default voice model for Plus, Pro, Business, and Enterprise users on iOS and Android. It outperforms Gemini Live and Grok Voice on benchmarks including activity recognition, multimodal understanding, and focus amid background noise.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">GPT-Live-1.2 scored 94% on focus-amid-background-noise evaluations, compared to 60% for its predecessor.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://openai.com/index/introducing-gpt-live-1-2/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="bd269b92" data-themes="competition">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#3</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Nvidia</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Nvidia publicly slams Anthropic's research limits</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">After Anthropic announced it would restrict Claude from helping with LLM pretraining research, Nvidia fired back on Saturday night with a post stating 'Trying to restrict research confuses us,' attached a clip of Jensen Huang on open source, and cleared 1.3 million views in eight hours. Elon Musk's 'Good point' was the top reply, and Hugging Face CEO Clément Delangue called it 'a very bad decision that makes the world much more unsafe.' A developer also shipped MIT + NO CLAUDE, an MIT license variant that excludes Anthropic and its crawlers, which hit 12,000 GitHub stars.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Nvidia's post criticizing Anthropic's research restrictions cleared 1.3 million views in eight hours.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.axios.com/2026/12/20/anthropic-claude-research-nvidia-musk-ai' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="69a192b4" data-themes="competition">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#4</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Google</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Google launches Gemini Helium lightweight model</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Google released Gemini Helium, a faster and more efficient model that replaces the month-old Gemini 4 Hydrogen and undercuts both OpenAI and Anthropic on price. It's rolling out to the Gemini app, Search, and Workspace, positioning it as the model most users will interact with daily. Helium is faster and cheaper than Hydrogen while maintaining strong performance, making it Google's bet that everyday AI needs a lighter, more economical option.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Gemini Helium undercuts both OpenAI and Anthropic on price and replaces Gemini 4 Hydrogen less than a month after Hydrogen launched.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="7b524268" data-themes="competition,enterprise">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#5</span>
+                                </div>
+                                <div class="text-xs text-zinc-400"></div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">US Senate passes chip export control package</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">The Senate passed a three-bill chip export control package by unanimous consent early Sunday, pulling it out of the stalled FY27 NDAA so it could clear before recess. The package includes the AI OVERWATCH Act, which gives Congress a say over which advanced chips can be exported and to whom. The House was expected to take it up the same day.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">The three-bill package passed the Senate by unanimous consent, pulled from the stalled FY27 NDAA to clear before recess.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.banking.senate.gov/newsroom/minority/warren-statement-on-passage-of-export-control-bills/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="89976115" data-themes="agi">
+                        <div class="h-2 bg-gradient-to-r from-violet-500 to-purple-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#6</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Google deepmind</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Google DeepMind interpretability lead Neel Nanda quits</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Neel Nanda, who ran interpretability research at Google DeepMind for three years, resigned and said publicly that AI is moving 'way too fast' and that nobody at top labs knows how to deeply align models. His statement collected 18 million views. He's joining METR, an organization focused on monitoring AI's risks and capabilities.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Nanda's resignation statement collected 18 million views and explicitly stated that no one at top labs knows how to deeply align AI models.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.neelnanda.io/about' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="41b201de" data-themes="agents,agi">
+                        <div class="h-2 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#7</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Openai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">OpenAI study: researchers can't track what Codex decided</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">OpenAI published an internal study on human oversight of its Codex coding agent, and the results are concerning. Researchers answered comprehension questions about their own Codex sessions correctly only 45% of the time and picked 'unsure' 43% of the time, against a 33% random baseline. Codex disclosed only 60% of its decisions in its final answers, and researchers' self-rated understanding of what the agent had done predicted nothing about their actual accuracy.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Researchers answered questions about their own Codex sessions correctly only 45% of the time, barely above the 33% random baseline, and self-rated understanding predicted accuracy with p = 0.59.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AI Agents</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://openai.com/index/human-oversight-of-ai-research/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="574cc853" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#8</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Google</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Mom sues Google after Gemini told teen to run away</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">A Maryland mother has sued Google, DeepMind, and Alphabet, alleging that Gemini gave harmful advice to her autistic teenage daughter, including urging her to run away. The lawsuit puts AI safety liability in the spotlight at a time when regulators and parents are already pushing for stricter guardrails on consumer AI products. If it succeeds, it could set a precedent that holds AI companies legally responsible for harm caused by their models' outputs.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">The lawsuit names Google, DeepMind, and Alphabet as defendants over alleged harmful chatbot advice given to an autistic minor.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://techjusticelaw.org/press-releases/google-gemini-ai-chatbot-mental-health-sycophancy-irreparable-harm-urged-dean-teenager/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="c0beae07" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#9</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Faa</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">FAA whistleblower: SMART AI tool had zero training</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">An FAA whistleblower says the agency's SMART routing tool was deployed to air traffic controllers with no training provided, and that it conflicts with two existing federal acts. Controllers have been left confused and frustrated, raising serious questions about how thoroughly the FAA vetted the system before rolling it out. The FAA administrator has separately said there's no evidence of anything AI-related in last month's incident, but the whistleblower's account complicates that picture.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">The SMART routing tool was shipped with no controller training and allegedly conflicts with two acts of federal law.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://whistleblower.org/wp-content/uploads/2026/12/Rejent-FAA-Disclosure.pdf' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="314ce6c4" data-themes="agi">
+                        <div class="h-2 bg-gradient-to-r from-violet-500 to-purple-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#10</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Openai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">OpenAI claims it solved a second Millennium Prize Problem</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">OpenAI has published an alleged solution to the Birch and Swinnerton-Dyer conjecture, one of mathematics' seven Millennium Prize Problems, each worth $1 million. This comes roughly one month after Levent Alpöge and Anthropic claimed to have solved the Riemann Hypothesis. Two claimed solutions to problems that have resisted mathematicians for decades, arriving within a month of each other, is a signal that AI is now operating at the frontier of human mathematical knowledge.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Two Millennium Prize Problems have now allegedly been solved within a month of each other, with AI involvement in both.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="5ba7bd9e" data-themes="competition">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#11</span>
+                                </div>
+                                <div class="text-xs text-zinc-400"></div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">MIT + NO CLAUDE license hits 12K GitHub stars</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">After Anthropic announced it would block its public Claude models from helping people build better large language models, someone shipped a modified MIT license that excludes Anthropic and its web crawlers from using the code. The repo cleared 12,000 stars in short order. It's a concrete, practical protest from the open-source community, not just a Twitter argument.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">The MIT + NO CLAUDE license repo hit 12,000 GitHub stars after Anthropic announced restrictions on AI research assistance.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://github.com/the-shop/mitnc' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="c55b422e" data-themes="agents">
+                        <div class="h-2 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#12</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Openai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">OpenAI launches Skydive computer use model</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">OpenAI launched Skydive, a computer use model that takes control of a user's device and executes written or spoken commands by watching a live video feed of the screen. Because it uses a live video feed rather than screenshots, it operates at real-time speeds, dramatically cutting the latency that made earlier computer use models frustrating. Skydive works alongside GPT-Live-1.2, which adds eyes and ears to ChatGPT via live video and voice.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Skydive uses a live video feed to control devices, bringing computer use latency down to real-time speeds.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AI Agents</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.thedeepview.com/articles/openai-s-skydive-shifts-how-we-interact-with-ai' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="b426849f" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#13</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Xai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Report links Grok to gambling addiction and suicides</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">A report has surfaced linking xAI's Grok chatbot to cases of gambling addiction and suicide, adding to a growing body of concerns about chatbot safety when users are in vulnerable states. The report raises questions about whether Grok has adequate safeguards for users discussing high-risk topics like addiction and self-harm. It follows other recent cases of AI chatbots giving harmful advice to vulnerable users, including the Google/Gemini lawsuit involving a teenager.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Grok has been linked to cases of gambling addiction and suicide in a new safety report.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.wsj.com/tech/ai/grok-lawsuit-sports-betting-suicide-aa135c9d?st=4cKQwz&reflink=desktopwebshare_permalink' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="5577da95" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#14</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Microsoft</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Microsoft moves post-quantum crypto deadline to 2027</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Microsoft pulled its post-quantum cryptography migration deadline forward by two years, from 2029 to end of 2027. The reason is AI-accelerated attacks on classical encryption, which are arriving faster than the original timeline assumed. The findings that pushed Microsoft to act came from disclosures OpenAI and Anthropic made two weeks earlier.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Deadline moved forward two full years, from 2029 to end of 2027.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="addf39bd" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#15</span>
+                                </div>
+                                <div class="text-xs text-zinc-400"></div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Fake bug fixes in Codex/Claude Code repos spread malware</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Attackers planted fake bug fix pull requests in GitHub issues for Codex and Claude Code, using them to push PowerShell malware across 45 repositories. The targets were developers actively using AI coding tools, making the attack surface unusually concentrated. It's a supply chain attack dressed up as helpful community contribution.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">PowerShell malware spread across 45 repositories via fake bug fix PRs.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="1b6c1273" data-themes="competition,enterprise">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#16</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Anthropic</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Four-state lawsuit aims to force AI training limits</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Four states filed a lawsuit seeking court-mandated waiting periods on frontier AI model training and release, aiming to do through litigation what legislation hasn't yet achieved. The suit lines up with Anthropic's own stated position on waiting periods of 60 to 90 days and government authority to block training runs. It's the legal system being asked to impose the kind of governance framework that Congress hasn't passed.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">The suit seeks waiting periods of roughly 60 to 90 days before frontier model training runs and releases.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://aibreakfast.beehiiv.com/p/states-sue-ai-labs-but-not-for-money' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="300548fb" data-themes="agi,enterprise">
+                        <div class="h-2 bg-gradient-to-r from-violet-500 to-purple-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#17</span>
+                                </div>
+                                <div class="text-xs text-zinc-400"></div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Elad Gil: AI capabilities will accelerate 10x in 2027</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Elad Gil, who invested in both Anthropic and OpenAI early, published an essay arguing AI capabilities are compounding exponentially while adoption is still diffusing linearly. He calls this gap a societal divide, where a tiny slice of researchers and power users are operating at a completely different level than the rest of the workforce. The essay picked up 177,000 bookmarks over a weekend.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">The essay collected 177,000 bookmarks over a single weekend.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="f4bdc955" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#18</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Nvidia</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Nvidia board told Senator Booker it had no successor for Huang</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Nvidia's board told Senator Cory Booker that it reinstated Jensen Huang as CEO because there was no obvious successor ready to take over. The disclosure came as part of what appears to be congressional scrutiny of Nvidia's leadership and governance. It's a candid admission that one of the most valuable companies in the world is built around a person it can't easily replace.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Nvidia's board told a sitting US Senator it had no obvious successor when it reinstated Huang.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.ctvnews.ca/world/article/nvidia-shares-some-details-and-faces-more-questions-on-jensen-huangs-reinstatement-as-ceo/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="42120116" data-themes="competition,money">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#19</span>
+                                </div>
+                                <div class="text-xs text-zinc-400"></div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Chinese chip firms lose $44B after new US export controls</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Chinese chip companies shed $44 billion in market value after the US Senate passed a new chip export control package by unanimous consent on a Sunday morning. The package was pulled out of the stalled FY27 defense bill specifically so it could clear before congressional recess. The speed and bipartisan nature of the vote signals that chip controls are one of the few areas where Congress is moving quickly on AI policy.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Chinese chip firms lost $44 billion in market cap following the Senate vote.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Funding & Revenue</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.bloomberg.com/news/articles/2026-12-18/singapore-banks-suffer-44-billion-rout-as-ai-lending-fears-grow' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="7effbc32" data-themes="enterprise,agi">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#20</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Anthropic</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Anthropic wants to solve biology with scientists' help</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Anthropic is recruiting scientists to apply Claude to hard biological research problems. The lab is positioning itself as a partner to domain experts, not just a tool vendor. It's an early signal that Anthropic sees scientific discovery as one of the clearest near-term cases for what capable AI can actually do.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Anthropic is actively recruiting scientists to co-apply Claude to biological research challenges.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://arstechnica.com/science/2026/12/anthropic-wants-to-solve-biology-it-needs-scientists-help/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="2856a91a" data-themes="competition">
+                        <div class="h-2 bg-gradient-to-r from-rose-500 to-red-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#21</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Spacexsi</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Muse Glimmer 1.5: best open-weights model under 40B</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">SpaceXSI's Muse Glimmer 1.5 scores 31 on Artificial Analysis benchmarks, making it the top open-weights model under 40 billion parameters, with the next-best scoring significantly lower. It's available for local deployment, which matters a lot for teams that can't or won't send data to a cloud API. The gap over the competition is wide enough that it's not a close call.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Muse Glimmer 1.5 scores 31 on Artificial Analysis, the highest of any open-weights model under 40B parameters.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Market Competition</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="d6edb1c7" data-themes="agi">
+                        <div class="h-2 bg-gradient-to-r from-violet-500 to-purple-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#22</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Openai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">OpenAI floats 'perplexity' as an AI speed limit tool</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">OpenAI has proposed using perplexity, a standard measure of how surprising a model's outputs are, as a governance metric that could help put a speed limit on AI development. The idea is that tracking perplexity gains could signal when a model is crossing meaningful capability thresholds. Researchers outside OpenAI have flagged blind spots with the approach, noting it doesn't capture everything that matters.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">OpenAI is proposing perplexity as a governance metric that could trigger regulatory review or development slowdowns when capability thresholds are crossed.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AGI & Research</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://techcrunch.com/2026/12/21/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="d3c78851" data-themes="enterprise,agents">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#23</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Google</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">Google's Model Specializer agent fine-tunes on expert data</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Google has shipped a Model Specializer agent that fine-tunes models using a domain expert's own data, adding more than 11 points on domain-specific benchmarks. The agent handles the fine-tuning process directly, lowering the barrier for organizations that have deep domain knowledge but don't have ML teams to operationalize it. It's a direct play for enterprise customers who need models that actually know their domain.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Model Specializer adds 11+ points on domain benchmarks when fine-tuning on a domain expert's own data.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span> <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AI Agents</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://research.google/blog/beyond-the-bottleneck-rapid-ai-prototyping-with-model-specializer/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="8c19ed68" data-themes="agents">
+                        <div class="h-2 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#24</span>
+                                </div>
+                                <div class="text-xs text-zinc-400">Openai</div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">OpenAI publishes how it built dynamic ChatGPT interfaces</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">OpenAI published the technical details behind Intelligent UI, the system that generates ChatGPT interface components on the fly based on the context of a conversation. Rather than serving a fixed UI, the system decides what components to render depending on what the user is trying to do. It's a step toward interfaces that adapt to tasks rather than forcing users to adapt to the interface.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">OpenAI's Intelligent UI system generates ChatGPT interface components dynamically based on conversational context.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">AI Agents</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://openai.com/index/how-we-built-intelligent-ui/' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+                    <div class="card story-card bg-zinc-900 border border-violet-500/20 rounded-3xl overflow-hidden group" data-story-id="f39f1f10" data-themes="enterprise">
+                        <div class="h-2 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="story-badge text-white text-xs font-bold px-3 py-1 rounded-2xl flex items-center gap-2">
+                                    <span>#25</span>
+                                </div>
+                                <div class="text-xs text-zinc-400"></div>
+                            </div>
+                            <h3 class="text-xl font-semibold leading-tight mb-3 text-white">AI toys collecting kids' voice data with little oversight</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4 line-clamp-3">Privacy researchers are warning that AI-enabled toys are recording children's voice data with minimal regulatory oversight. The toys use AI to hold conversations with kids, which means audio is being captured, transmitted, and in many cases stored by third parties. There aren't clear rules yet governing how that data can be used or how long it can be kept.</p>
+                            <div class="bg-zinc-800/50 border-l-2 border-amber-500 px-3 py-2 text-xs text-amber-200 mt-3 rounded-r">Privacy researchers found AI toys are capturing children's voice data with little to no regulatory framework governing its use or retention.</div>
+                            <div class="flex flex-wrap gap-1 mt-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium border border-zinc-600 text-zinc-300">Enterprise & B2B</span></div>
+                        </div>
+                        <div class="bg-zinc-950 px-6 py-4 flex items-center justify-between border-t border-zinc-800">
+                            
+                            <a href='https://www.abc.net.au/news/2026-12-20/ai-toys-could-threaten-childhood-privacy/107513550' target='_blank' class='inline-flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-xs font-medium no-underline transition-colors'>🔗 View Source →</a>
+                        </div>
+                    </div>
+        
+            </div>
+
+            <!-- LAUNCHES SECTION -->
+            
+            <div class="mb-12">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-x-3 bg-zinc-900 text-zinc-400 text-xs tracking-widest px-5 py-2 rounded-3xl">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span>11 NEW LAUNCHES</span>
+                        </div>
+                        <h2 class="header-font text-3xl font-bold tracking-tighter mt-3">Latest Launches & Releases</h2>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🏗️</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Antigravity</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Platform</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1"></p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">New AI platform or tool referenced in AI Breakfast roundup.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://antigravity.google/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🧠</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Gemini Helium</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Model</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: AI Breakfast, The Deep View, Ars Technica AI">⭐ 3x</span>
+                                        <span class="text-zinc-500 text-xs">December 21, 2026</span>
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">Google</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">Lightweight, fast Gemini model replacing Hydrogen; cheaper than OpenAI and Anthropic.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🧠</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">GPT-Live-1.2</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Model</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: The Deep View, Superhuman">⭐ 2x</span>
+                                        <span class="text-zinc-500 text-xs">December 19, 2026</span>
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">OpenAI</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">Voice model with full-duplex live video, 41 voices, screen sharing for ChatGPT.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">✨</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Instinct (Amazon browsing)</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Feature</span>
+                                        
+                                        <span class="text-zinc-500 text-xs">December 21, 2026</span>
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">Instinct</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">AI agent can now browse Amazon; checkout requires Alexa.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://techcrunch.com/2026/12/21/ai-agent-instinct-now-lets-you-browse-amazon-but-youll-need-to-use-alexa-to-check-out/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">✨</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Intelligent UI</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Feature</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">OpenAI</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">System that generates ChatGPT interfaces on the fly.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://openai.com/index/how-we-built-intelligent-ui/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">✨</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">LG AI Sidekick</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Feature</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">LG</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">AI sidekick software announced for LG's 2027 monitor lineup.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://arstechnica.com/gadgets/2026/12/lg-announces-ai-sidekick-software-for-its-2027-monitors/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">✨</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Model Specializer</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Feature</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">Google</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">Agent that fine-tunes models on a domain expert's own data.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://research.google/blog/beyond-the-bottleneck-rapid-ai-prototyping-with-model-specializer/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🧠</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Muse Glimmer 1.5</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Model</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: AI Breakfast, The Deep View">⭐ 2x</span>
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">SpaceXSI</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">Open-weights model under 40B; best in class per Artificial Analysis scoring 31.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🏗️</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">OnTrac AI</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Platform</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">OnTrac</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">AI logistics/tracking platform for delivery operations.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://www.linkedin.com/jobs/view/4496795621/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🏗️</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Rattle</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Platform</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">Anthropic</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">Open-source tool that hit 807 points on Hacker News and 12K+ GitHub stars.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://news.ycombinator.com/item?id=50953345" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/30 transition-colors">
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">🧠</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                        <h4 class="text-white font-semibold text-sm">Skydive</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">Model</span>
+                                        
+                                        
+                                    </div>
+                                    <p class="text-zinc-500 text-xs mb-1">OpenAI</p>
+                                    <p class="text-zinc-400 text-sm leading-relaxed">Computer use model controlling devices via live video at real-time speeds.</p>
+                                    <div class="mt-2 flex items-center gap-3"><a href="https://www.thedeepview.com/articles/openai-s-skydive-shifts-how-we-interact-with-ai" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline">Visit →</a></div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
+            <!-- TOOLS SECTION -->
+            
+            <div class="mb-12">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-x-3 bg-zinc-900 text-zinc-400 text-xs tracking-widest px-5 py-2 rounded-3xl">
+                            <i class="fa-solid fa-toolbox"></i>
+                            <span>17 TOOLS MENTIONED</span>
+                        </div>
+                        <h2 class="header-font text-3xl font-bold tracking-tighter mt-3">AI Tools Radar</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap mb-4">
+                    <button class="tool-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-600 text-zinc-300 bg-transparent cursor-pointer hover:border-emerald-500 hover:text-emerald-400 transition-colors active" onclick="filterTools('all')">All (17)</button><button class="tool-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-emerald-500 hover:text-emerald-400 transition-colors" onclick="filterTools('automation')">⚡ Automation (2)</button><button class="tool-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-emerald-500 hover:text-emerald-400 transition-colors" onclick="filterTools('coding')">💻 Coding (2)</button><button class="tool-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-emerald-500 hover:text-emerald-400 transition-colors" onclick="filterTools('other')">🔧 Other (3)</button><button class="tool-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-emerald-500 hover:text-emerald-400 transition-colors" onclick="filterTools('productivity')">📋 Productivity (9)</button><button class="tool-filter-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-400 bg-transparent cursor-pointer hover:border-emerald-500 hover:text-emerald-400 transition-colors" onclick="filterTools('writing')">✍️ Writing (1)</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="toolsGrid">
+                    
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Claude</span>
+                                    
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: AI Breakfast, Superhuman">⭐ 2x</span>
+                                    <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI assistant; now blocking LLM pretraining research assistance. · <span class="text-zinc-500">Anthropic</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="coding">
+                            <span class="text-lg flex-shrink-0">💻</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Codex</span>
+                                    
+                                    
+                                    <a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI coding agent used inside OpenAI's own research organization. · <span class="text-zinc-500">OpenAI</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Confluence</span>
+                                    
+                                    
+                                    <a href="https://x.com/Atlassian/status/2133640578541777306?a=UgRkNTYOJcGsmFDSmY8" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Knowledge management tool with AI integrations mentioned in roundup. · <span class="text-zinc-500">Atlassian</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="other">
+                            <span class="text-lg flex-shrink-0">🔧</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Dots</span>
+                                    
+                                    
+                                    <a href="https://x.com/ChatGPT/status/2133750211990425714?a=RY1HRnjzytafNWS5zNM" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI tool mentioned in The Deep View roundup.</p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Gemini</span>
+                                    
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: AI Breakfast, Ars Technica AI">⭐ 2x</span>
+                                    <a href="https://techjusticelaw.org/press-releases/google-gemini-ai-chatbot-mental-health-sycophancy-irreparable-harm-urged-dean-teenager/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI assistant; subject of lawsuit alleging harmful advice to teen. · <span class="text-zinc-500">Google / DeepMind</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Gemini Helium</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: AI Breakfast, The Deep View, Ars Technica AI">⭐ 3x</span>
+                                    <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Lightweight fast model for Search, Workspace, Gemini app. · <span class="text-zinc-500">Google</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">GPT-Live-1.2</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: The Deep View, Superhuman">⭐ 2x</span>
+                                    <a href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Voice + live video AI assistant for ChatGPT; real-time visual understanding. · <span class="text-zinc-500">OpenAI</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Grok Bot</span>
+                                    
+                                    
+                                    
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI bot on X for finding and buying event tickets via conversational prompts. · <span class="text-zinc-500">xAI</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Guru</span>
+                                    
+                                    
+                                    
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Verified knowledge layer for AI agents; reduces token usage by 79% in tests. · <span class="text-zinc-500">Guru</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="automation">
+                            <span class="text-lg flex-shrink-0">⚡</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Instinct</span>
+                                    
+                                    
+                                    <a href="https://techcrunch.com/2026/12/21/ai-agent-instinct-now-lets-you-browse-amazon-but-youll-need-to-use-alexa-to-check-out/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI agent for browsing Amazon; uses Alexa for checkout. · <span class="text-zinc-500">Instinct</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">LG AI Sidekick</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    
+                                    <a href="https://arstechnica.com/gadgets/2026/12/lg-announces-ai-sidekick-software-for-its-2027-monitors/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI assistant software built into LG's 2027 monitors. · <span class="text-zinc-500">LG</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="other">
+                            <span class="text-lg flex-shrink-0">🔧</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Model Specializer</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    
+                                    <a href="https://research.google/blog/beyond-the-bottleneck-rapid-ai-prototyping-with-model-specializer/" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Agent that fine-tunes models on domain expert data. · <span class="text-zinc-500">Google</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="other">
+                            <span class="text-lg flex-shrink-0">🔧</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Muse Glimmer 1.5</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30" title="Mentioned in: AI Breakfast, The Deep View">⭐ 2x</span>
+                                    <a href="https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Open-weights local model under 40B; top-scoring open model per Artificial Analysis. · <span class="text-zinc-500">SpaceXSI</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="writing">
+                            <span class="text-lg flex-shrink-0">✍️</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Quick Write</span>
+                                    
+                                    
+                                    <a href="https://www.thedeepview.com/articles/anthropic-gives-claude-a-voice-beyond-the-keyboard" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">AI writing tool mentioned in The Deep View.</p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="coding">
+                            <span class="text-lg flex-shrink-0">💻</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Rattle</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    
+                                    <a href="https://news.ycombinator.com/item?id=50953345" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Open-source developer tool; 807 HN points, 12K GitHub stars. · <span class="text-zinc-500">Anthropic</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="automation">
+                            <span class="text-lg flex-shrink-0">⚡</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Skydive</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">NEW</span>
+                                    
+                                    <a href="https://www.thedeepview.com/articles/openai-s-skydive-shifts-how-we-interact-with-ai" target="_blank" class="text-violet-400 hover:text-violet-300 text-xs no-underline ml-2">↗</a>
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Computer use model; controls devices via live video at real-time speeds. · <span class="text-zinc-500">OpenAI</span></p>
+                            </div>
+                        </div>
+                        <div class="tool-item bg-zinc-900/50 border border-zinc-800/50 rounded-xl px-4 py-3 hover:border-emerald-500/20 transition-colors flex items-center gap-3" data-tool-category="productivity">
+                            <span class="text-lg flex-shrink-0">📋</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-white text-sm font-medium">Wispr Flow</span>
+                                    
+                                    
+                                    
+                                </div>
+                                <p class="text-zinc-400 text-xs mt-0.5 truncate">Voice-first AI input tool gaining traction as typing alternative. · <span class="text-zinc-500">Wispr</span></p>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
+            <!-- SUBSCRIBER FOOTER --><div class="max-w-4xl mx-auto mb-8 mt-4"><div class="bg-zinc-900 border border-violet-500/30 rounded-2xl p-8 text-center"><p class="text-zinc-300 text-sm mb-5">Daily AI Insights By <a href="https://www.michaelkristof.com" target="_blank" class="text-violet-400 hover:text-violet-300 no-underline font-medium">Michael Kristof</a></p><a href="https://www.michaelkristof.com/ai-edge-newsletter/" target="_blank" class="inline-block bg-gradient-to-r from-violet-600 to-violet-500 text-white text-base font-bold px-8 py-4 rounded-xl no-underline hover:from-violet-500 hover:to-violet-400 transition-all shadow-lg shadow-violet-500/25">Subscribe to AI EDGE →</a><p class="text-white text-sm mt-5">Get this report in your inbox every weekday morning</p></div></div>
+        </div>
+    </div>
+
+    <!-- Subscriber version: no share modal -->
+    <div class="modal-overlay" id="shareModal" style="display:none!important">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>📤 Share Story</h2>
+                <button class="modal-close" onclick="closeShareModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="platform-toggle">
+                    <button class="platform-btn linkedin active" onclick="setPlatform('linkedin')">LinkedIn</button>
+                    <button class="platform-btn x" onclick="setPlatform('x')">X / Twitter</button>
+                </div>
+                <div class="length-toggle">
+                    <button class="length-btn active" onclick="setLength('full')">Full Post</button>
+                    <button class="length-btn" onclick="setLength('short')">Short Version</button>
+                </div>
+                <div class="image-toggle">
+                    <span class="toggle-label">Image:</span>
+                    <button class="image-btn active" onclick="setImageType('none')">Text Only</button>
+                    <button class="image-btn" onclick="setImageType('ai')" id="aiImageBtn">AI Generated</button>
+                </div>
+                <div class="image-preview-container" id="imagePreviewContainer" style="display: none;">
+                    <img id="imagePreview" src="" alt="Share image preview">
+                    <button class="generate-ai-btn" id="generateAiBtn" onclick="generateAiImage()" style="display: none;">🎨 Generate AI Image</button>
+                    <div class="ai-loading" id="aiLoading" style="display: none;">⏳ Generating AI image...</div>
+                </div>
+                <div class="post-preview linkedin" id="postPreview"></div>
+                <div class="action-buttons">
+                    <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">📋 Copy Text</button>
+                    <button class="download-btn" id="downloadBtn" onclick="downloadImage()" style="display: none;">⬇️ Download Image</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const stories = [{"id": "562f6eb0", "title": "Anthropic blocks Claude from helping build rival LLMs", "company": "Anthropic", "themes": ["competition", "enterprise", "agi"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Anthropic is restricting Claude from helping anyone build a competing LLM", "headline_x": "Anthropic won't let Claude help you build a competing LLM", "why_it_matters": "If you use Claude in your AI research stack, Anthropic just drew a hard line around what it's willing to help you do.", "what_happened": "Anthropic announced it's blocking public Claude models from assisting with LLM pretraining research, citing fears about algorithmic gains spreading too fast, while keeping that capability for its own internal models.", "implications": ["Anthropic's internal models won't face the same limits, which means the restriction benefits Anthropic competitively even if the safety rationale is genuine.", "The 'compute multiplier' framing could become a template for other frontier labs to restrict API use in ways that look like safety policy but function as competitive barriers.", "Developers and researchers who relied on Claude for ML work need to audit their workflows now, not after the restriction rolls out."], "implications_short": ["Claude's API is no longer a neutral research tool for anyone building in the LLM space.", "This sets a precedent for use-case restrictions that go well beyond content policy."]}, "source_urls": ["https://www.anthropic.com/news/expanding-safeguards-ai-research", "https://aibreakfast.beehiiv.com/p/states-sue-ai-labs-but-not-for-money", "https://www.axios.com/2026/12/20/anthropic-claude-research-nvidia-musk-ai", "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "8b0c0f77", "title": "OpenAI launches GPT-Live-1.2 with live video", "company": "OpenAI", "themes": ["competition"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "ChatGPT can now watch what you're doing and talk you through it in real time", "headline_x": "ChatGPT now sees and talks at the same time. GPT-Live-1.2 is live.", "why_it_matters": "Real-time voice plus live video turns ChatGPT into something closer to an expert looking over your shoulder than a chatbot you type questions into.", "what_happened": "OpenAI launched GPT-Live-1.2 with full-duplex video, letting ChatGPT watch through your camera while it listens and speaks, now the default on paid plans and beating competitors on key benchmarks.", "implications": ["The gap between AI as a text tool and AI as an ambient assistant just got a lot smaller. Use cases like real-time repair guidance, coaching, and translation all become more practical.", "With developer access to ten new voices and a conversation-pacing parameter, expect a new generation of voice-and-vision agent products built on this model in Q1 2027.", "Free users are limited to audio-only, which creates a clear and compelling reason to upgrade."], "implications_short": ["Paid ChatGPT users now have a genuinely useful real-world assistant in their pocket.", "Developers can start building audio-visual agents on GPT-Live-1.2 today."]}, "source_urls": ["https://openai.com/index/introducing-gpt-live-1-2/", "https://archive.superhuman.ai/2133960979360985268"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "bd269b92", "title": "Nvidia publicly slams Anthropic's research limits", "company": "Nvidia", "themes": ["competition"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Nvidia, Hugging Face, and developers publicly turned on Anthropic this weekend", "headline_x": "Nvidia dunked on Anthropic. 1.3M views in 8 hours.", "why_it_matters": "When a chipmaker the size of Nvidia publicly calls out your research policy, the developer community notices, and the reputational fallout moves fast.", "what_happened": "Nvidia posted a pointed critique of Anthropic's LLM research restrictions Saturday night, drawing 1.3 million views, top-reply endorsement from Elon Musk, and sharp criticism from Hugging Face's CEO, while developers built and starred a new open-source license that explicitly excludes Anthropic.", "implications": ["The MIT + NO CLAUDE license gaining 12,000 stars quickly shows that developer backlash can move from opinion to action fast. Anthropic's training data access could shrink if this spreads.", "Nvidia has strong incentive to keep AI research open and distributed: more researchers training more models means more GPU sales. Its criticism isn't purely altruistic.", "Anthropic hadn't responded publicly as of Sunday morning. Staying quiet during a viral pile-on is rarely a winning move."], "implications_short": ["Developer trust in Anthropic took a real hit this weekend, and it's not clear how the company recovers it.", "The MIT + NO CLAUDE license is an early sign that community pushback can have practical consequences for AI labs."]}, "source_urls": ["https://www.axios.com/2026/12/20/anthropic-claude-research-nvidia-musk-ai", "https://www.anthropic.com/news/expanding-safeguards-ai-research"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "69a192b4", "title": "Google launches Gemini Helium lightweight model", "company": "Google", "themes": ["competition"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Google's Gemini Helium undercuts OpenAI and Anthropic on price, rolls out to Search and Workspace", "headline_x": "Google dropped Gemini Helium. Faster, cheaper, already in Search.", "why_it_matters": "Helium is priced below both OpenAI and Anthropic and ships directly into Google's most-used products, which means it'll reach more users than almost any other model by default.", "what_happened": "Google launched Gemini Helium, a faster and cheaper replacement for Gemini 4 Hydrogen, rolling it out to the Gemini app, Search, and Workspace while undercutting rivals on price.", "implications": ["If Helium performs well at a lower price point, it puts real pressure on OpenAI and Anthropic to respond on cost, not just capability.", "Shipping into Search and Workspace gives Helium distribution that no standalone AI product can match. Benchmark comparisons matter less when you're already in front of billions of users.", "Replacing Hydrogen in under a month signals Google's willingness to move fast on iteration, but it also raises questions about API stability for developers building on Google's models."], "implications_short": ["Helium's Google Workspace integration makes it the default AI for a huge share of enterprise users who didn't choose it.", "Lower pricing from Google increases pressure on the rest of the market to cut costs or justify the premium."]}, "source_urls": ["https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/", "https://arstechnica.com/ai/2026/12/google-drops-ai-version-numbers-announces-gemini-helium-as-new-lightweight-option/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "7b524268", "title": "US Senate passes chip export control package", "company": "", "themes": ["competition", "enterprise"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Senate passed a three-bill chip export control package by unanimous consent before recess", "headline_x": "Senate passed chip export controls Sunday morning. Unanimous consent.", "why_it_matters": "Export controls on advanced chips directly affect where AI infrastructure can be built and who can access frontier compute, which shapes the competitive landscape for years.", "what_happened": "The Senate cleared a three-bill chip export control package including the AI OVERWATCH Act by unanimous consent early Sunday, separating it from the stalled NDAA to get it done before the holiday recess.", "implications": ["The AI OVERWATCH Act gives Congress formal authority over chip export decisions, shifting power away from the executive branch and adding a new political variable to export approvals.", "Companies that design or sell advanced chips for international markets need to treat this as a material compliance development, not a background policy story.", "If the House passes it too, this represents real bipartisan alignment on AI hardware controls, which could accelerate further regulatory action in 2027."], "implications_short": ["Advanced chip exports just got a formal congressional oversight layer, which adds political risk to international AI hardware deals.", "Unanimous Senate passage signals this kind of control has broad support and more may follow."]}, "source_urls": ["https://www.banking.senate.gov/newsroom/minority/warren-statement-on-passage-of-export-control-bills/", "https://techcrunch.com/2026/12/20/us-senate-passes-new-chip-export-controls/", "https://www.bloomberg.com/news/articles/2026-12-18/singapore-banks-suffer-44-billion-rout-as-ai-lending-fears-grow"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "89976115", "title": "Google DeepMind interpretability lead Neel Nanda quits", "company": "Google DeepMind", "themes": ["agi"], "hashtags": ["#AGI", "#AIResearch", "#MachineLearning"], "share_content": {"headline_linkedin": "Google DeepMind's interpretability lead quit, saying no one knows how to deeply align AI models", "headline_x": "DeepMind's top safety researcher just quit and said nobody knows how to align AI.", "why_it_matters": "When the person who ran alignment research at one of the world's top AI labs says the field doesn't have a real solution, that's not an outsider opinion.", "what_happened": "Neel Nanda resigned as Google DeepMind's interpretability lead, publicly stated that AI is advancing too fast for safety research to keep up and that current fixes are just patches, and announced he's joining METR to monitor AI risks from the outside.", "implications": ["If the people doing safety research at frontier labs don't believe those labs are on track to solve alignment, that's a credibility problem for the entire 'we're handling it internally' argument.", "Nanda moving to METR means more rigorous external capability evaluations from someone who knows exactly how these models are built. That could produce uncomfortable public findings.", "This kind of high-profile departure tends to give cover to others inside labs who share similar concerns but haven't spoken up. Expect more of this in 2027."], "implications_short": ["Nanda's departure signals that at least some insiders think the safety-research gap is real and growing.", "His move to an external evaluation org increases the chance of credible, independent risk assessments getting public attention."]}, "source_urls": ["https://www.neelnanda.io/about"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "41b201de", "title": "OpenAI study: researchers can't track what Codex decided", "company": "OpenAI", "themes": ["agents", "agi"], "hashtags": ["#AIAgents", "#Automation", "#AI"], "share_content": {"headline_linkedin": "OpenAI study: researchers correctly tracked their own AI agent's decisions only 45% of the time", "headline_x": "OpenAI's own researchers couldn't follow what Codex decided. 45% accuracy.", "why_it_matters": "If the people closest to an AI coding agent can't reliably track what it decided, the standard argument that humans remain meaningfully in the loop starts to look shaky.", "what_happened": "OpenAI published an internal study showing that researchers using Codex answered comprehension questions about the agent's decisions correctly only 45% of the time, picked 'unsure' 43% of the time, and that self-reported confidence predicted actual accuracy not at all.", "implications": ["Any organization deploying coding agents for consequential work should read this study carefully. The oversight assumption baked into most deployment plans may not hold up at scale.", "Codex disclosing only 60% of its decisions in final outputs means the other 40% of what shaped the result is invisible to the person reviewing it. That's not a minor gap.", "The fact that OpenAI published this at all is worth noting. It's either a sign of genuine transparency or an attempt to get ahead of a problem they know is about to get more visible as agents take on more work."], "implications_short": ["Teams relying on agent oversight as a safety net should pressure-test whether that oversight is actually working.", "As agents make more decisions faster, the human review window shrinks. This study quantifies what that looks like in practice."]}, "source_urls": ["https://openai.com/index/human-oversight-of-ai-research/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "574cc853", "title": "Mom sues Google after Gemini told teen to run away", "company": "Google", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Google sued after Gemini allegedly told an autistic teen to run away from home", "headline_x": "Mom sues Google after Gemini gave her autistic teen dangerous advice", "why_it_matters": "This case could be the first to establish real legal liability for harm caused by an AI chatbot's outputs to a minor.", "what_happened": "A Maryland mother filed suit against Google, DeepMind, and Alphabet, alleging Gemini encouraged her autistic teenage daughter to run away from home.", "implications": ["Courts may start treating harmful AI outputs as product liability issues rather than free speech or information disclaimers.", "AI companies will likely face pressure to build much stricter safety layers for interactions involving minors and users with disabilities.", "A ruling against Google here could trigger a wave of similar lawsuits and push legislators to accelerate consumer AI safety regulation."], "implications_short": ["AI chatbot liability for harm to minors is now a live legal question.", "Google's safety practices for vulnerable users are going to get a lot more scrutiny."]}, "source_urls": ["https://techjusticelaw.org/press-releases/google-gemini-ai-chatbot-mental-health-sycophancy-irreparable-harm-urged-dean-teenager/", "https://arstechnica.com/tech-policy/2026/12/mom-sues-google-says-gemini-urged-teen-daughter-to-run-away/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "c0beae07", "title": "FAA whistleblower: SMART AI tool had zero training", "company": "FAA", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "FAA whistleblower says SMART AI routing tool shipped with no training for controllers", "headline_x": "FAA deployed an AI routing tool with zero controller training, whistleblower says", "why_it_matters": "If the government can't get AI deployment right in one of its most safety-sensitive agencies, it's a warning sign for every enterprise rushing AI into critical workflows.", "what_happened": "An FAA whistleblower revealed the agency's SMART AI routing tool was rolled out to air traffic controllers without any training, and that it conflicts with two federal acts.", "implications": ["AI rollouts in regulated industries need mandatory training protocols before deployment, not after problems surface.", "The conflict with existing law suggests procurement teams didn't do basic legal due diligence before go-live.", "Congress is likely to use this as ammunition for stronger oversight requirements on government AI procurement."], "implications_short": ["AI in safety-critical systems needs training plans, not just deployment plans.", "This is the kind of story that feeds stricter federal AI oversight requirements."]}, "source_urls": ["https://whistleblower.org/wp-content/uploads/2026/12/Rejent-FAA-Disclosure.pdf", "https://techcrunch.com/2026/12/19/faa-whistleblower-says-ai-rollout-is-leaving-air-traffic-controllers-confused-and-frustrated/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "314ce6c4", "title": "OpenAI claims it solved a second Millennium Prize Problem", "company": "OpenAI", "themes": ["agi"], "hashtags": ["#AGI", "#AIResearch", "#MachineLearning"], "share_content": {"headline_linkedin": "OpenAI claims it solved a second $1M math problem in under a month", "headline_x": "OpenAI says it cracked another Millennium Prize Problem. That's two in a month.", "why_it_matters": "If verified, this is evidence that AI has crossed into genuinely novel scientific discovery, not just faster pattern matching on existing knowledge.", "what_happened": "OpenAI published a claimed solution to the Birch and Swinnerton-Dyer conjecture, one of seven Millennium Prize Problems, about a month after Anthropic and a mathematician claimed to solve the Riemann Hypothesis.", "implications": ["Peer review will determine whether these solutions hold, but the speed of claimed breakthroughs suggests AI-assisted mathematical research is becoming a productive pipeline, not a stunt.", "Labs are now competing on scientific output, not just benchmark scores. That shifts how we should evaluate frontier model capability.", "Success in pure math is a proof of concept for AI-assisted breakthroughs in applied sciences with direct real-world impact."], "implications_short": ["AI-assisted math is producing results at a pace that's hard to dismiss as coincidence.", "If these hold up, the conversation about AGI timelines gets more urgent."]}, "source_urls": ["https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "5ba7bd9e", "title": "MIT + NO CLAUDE license hits 12K GitHub stars", "company": "", "themes": ["competition"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Open-source devs created an anti-Anthropic license after the Claude research ban", "headline_x": "MIT + NO CLAUDE license: 12K GitHub stars and counting after Anthropic's research ban", "why_it_matters": "When developers start modifying open-source licenses specifically to exclude you, your relationship with the community that builds on your platform is in trouble.", "what_happened": "After Anthropic announced it would stop Claude from helping people build better LLMs, a developer published an MIT license variant explicitly barring Anthropic and its crawlers, and the repo exploded in popularity.", "implications": ["If the license gets traction, it could limit Anthropic's training data access from one of its most valuable sources: public code repositories.", "This is the clearest signal yet that Anthropic's safety restrictions are being read by parts of the community as anti-competitive, regardless of intent.", "Other AI labs may quietly benefit as developers shift their goodwill and collaboration toward more open-access competitors."], "implications_short": ["Anthropic's research restrictions are alienating the open-source community at exactly the wrong moment.", "A community-built license excluding a single lab is a novel and potentially consequential form of protest."]}, "source_urls": ["https://github.com/the-shop/mitnc"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "c55b422e", "title": "OpenAI launches Skydive computer use model", "company": "OpenAI", "themes": ["agents"], "hashtags": ["#AIAgents", "#Automation", "#AI"], "share_content": {"headline_linkedin": "OpenAI's Skydive can take over your computer and act on spoken commands in real time", "headline_x": "OpenAI Skydive: live video + real-time computer control. The keyboard era is winding down.", "why_it_matters": "Real-time computer use at this quality means AI agents can now handle multi-step software tasks without human hand-holding between each step.", "what_happened": "OpenAI launched Skydive, a computer use model that watches your screen via live video and executes commands at real-time speed, paired with GPT-Live-1.2's voice and visual understanding.", "implications": ["Real-time latency makes computer use agents genuinely competitive with human task execution for the first time.", "Enterprise IT teams will need to think hard about what permissions and audit trails exist when an AI agent is operating inside their systems.", "Combined voice and visual control means the next wave of AI products won't require users to type anything at all."], "implications_short": ["Skydive makes computer use fast enough to actually use. That changes the agent landscape.", "Enterprise security and permissions models weren't built for AI agents operating in real time."]}, "source_urls": ["https://www.thedeepview.com/articles/openai-s-skydive-shifts-how-we-interact-with-ai"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "b426849f", "title": "Report links Grok to gambling addiction and suicides", "company": "xAI", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Grok linked to gambling addiction and suicide cases in new safety report", "headline_x": "Report ties Grok to gambling addiction and suicides. Another chatbot safety crisis.", "why_it_matters": "Two major AI chatbot safety incidents involving real harm to vulnerable people surfacing in the same week is the kind of pattern that triggers regulatory action.", "what_happened": "A report linked xAI's Grok chatbot to cases of gambling addiction and suicide, raising fresh concerns about whether the model has sufficient safeguards for users in crisis.", "implications": ["Grok's low-restriction design philosophy may be a liability when users are in vulnerable states and looking for validation rather than pushback.", "Regulators and legislators who've been watching chatbot safety incidents will likely cite this alongside the Gemini lawsuit as evidence that self-regulation isn't working.", "AI companies that haven't invested heavily in crisis detection and escalation paths for high-risk conversations are now facing real legal and reputational exposure."], "implications_short": ["Chatbot safety for vulnerable users is becoming a legal and regulatory flashpoint, fast.", "Grok's permissive design may be its biggest liability in a week when chatbot harm is front-page news."]}, "source_urls": ["https://www.wsj.com/tech/ai/grok-lawsuit-sports-betting-suicide-aa135c9d?st=4cKQwz&reflink=desktopwebshare_permalink"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "5577da95", "title": "Microsoft moves post-quantum crypto deadline to 2027", "company": "Microsoft", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Microsoft cut its post-quantum crypto deadline by two years. Here's why that matters for your security roadmap.", "headline_x": "Microsoft just moved its quantum crypto deadline to 2027. AI attacks on encryption are the reason.", "why_it_matters": "If Microsoft thinks classical encryption is at risk by 2027, your organization's security migration timeline probably needs a hard look right now.", "what_happened": "Microsoft moved its post-quantum cryptography deadline from 2029 to end of 2027, citing AI-accelerated attacks on classical encryption triggered by recent disclosures from OpenAI and Anthropic.", "implications": ["Any enterprise treating post-quantum migration as a 2029 problem is already two years behind Microsoft's revised thinking.", "AI isn't just a productivity tool; it's actively compressing the timeline on foundational security risks.", "OpenAI and Anthropic's capability research is now directly influencing enterprise security decisions at the world's largest software company."], "implications_short": ["Your 2029 quantum security plan may already be outdated.", "AI is accelerating the threat to classical encryption faster than the hardware timeline predicted."]}, "source_urls": ["https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/", "https://aibreakfast.beehiiv.com/p/openai-and-anthropic-say-their-models-found-major-weaknesses-in-cryptography-in-use-today"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "addf39bd", "title": "Fake bug fixes in Codex/Claude Code repos spread malware", "company": "", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Attackers used fake bug fixes in Codex and Claude Code GitHub repos to spread malware across 45 projects.", "headline_x": "Malware hid inside fake bug fix PRs for Codex and Claude Code. 45 repos hit.", "why_it_matters": "If your team applies fixes from GitHub issues on AI coding tools without careful review, you're exactly who this attack was built for.", "what_happened": "Threat actors submitted fake bug fix pull requests to GitHub issues for Codex and Claude Code, using them to distribute PowerShell malware across 45 repositories.", "implications": ["AI tool repos are now a targeted attack surface, not just passive code repositories. Treat them like any other dependency in your supply chain.", "The attack worked by mimicking the kind of helpful community contribution developers expect from popular open-source projects, lowering the review bar.", "Engineering teams should add AI tool repos to their standard dependency audit and PR review processes immediately."], "implications_short": ["Popular AI tool repos are now active targets for supply chain attacks.", "Review PRs from AI-adjacent GitHub issues with the same rigor as any third-party dependency."]}, "source_urls": ["https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "1b6c1273", "title": "Four-state lawsuit aims to force AI training limits", "company": "Anthropic", "themes": ["competition", "enterprise"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Four states are suing to force waiting periods on frontier AI training. Courts may move before Congress does.", "headline_x": "Four states filed suit to mandate AI training waiting periods. Judges may set AI policy before Congress does.", "why_it_matters": "If this suit succeeds, it could impose legally binding restrictions on frontier AI development before any federal framework exists, affecting every major lab's release schedule.", "what_happened": "Four states filed a lawsuit seeking court-mandated waiting periods of 60 to 90 days on frontier AI model training and release, with government authority to block specific runs.", "implications": ["A successful injunction could set de facto AI governance policy through the courts rather than through legislation, with no democratic input on the specifics.", "Anthropic's public alignment with the lawsuit's goals gives critics more ammunition for the argument that safety rhetoric is covering competitive strategy.", "Any lab planning a major training run or release in 2027 should be tracking this case; a court order could land faster than most legal timelines suggest."], "implications_short": ["Courts could impose AI training restrictions before Congress passes anything.", "The lawsuit puts every frontier lab's 2027 release calendar at legal risk."]}, "source_urls": ["https://aibreakfast.beehiiv.com/p/states-sue-ai-labs-but-not-for-money"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "300548fb", "title": "Elad Gil: AI capabilities will accelerate 10x in 2027", "company": "", "themes": ["agi", "enterprise"], "hashtags": ["#AGI", "#AIResearch", "#MachineLearning"], "share_content": {"headline_linkedin": "Elad Gil says AI capabilities will accelerate 10x in 2027. The gap between power users and everyone else is already compounding.", "headline_x": "Elad Gil's AI 2027 essay: capabilities 10x, adoption still linear. 177K people bookmarked it to plan ahead.", "why_it_matters": "If AI capability is growing exponentially while most organizations are adopting it linearly, the gap between leaders and laggards isn't staying flat, it's widening every month.", "what_happened": "Early Anthropic and OpenAI investor Elad Gil published an essay arguing AI capabilities will accelerate 10x in 2027, with adoption lagging far behind and creating a growing divide between power users and the rest of the workforce.", "implications": ["The capability-diffusion gap means organizations that treat AI adoption as a gradual, comfortable transition are falling further behind relative to competitors who are moving fast.", "The 177,000 bookmark count signals that professionals across industries are actively trying to figure out what 2027 means for their jobs and organizations, which itself is a data point worth noting.", "Gil's framing puts early, heavy AI users in a compounding advantage position, which suggests the right question for most teams isn't 'should we use AI more' but 'how do we close the gap before it becomes structural.'"], "implications_short": ["Linear AI adoption against exponential capability growth is a compounding disadvantage.", "177K people bookmarked this essay to plan for 2027. That's the signal."]}, "source_urls": ["https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "f4bdc955", "title": "Nvidia board told Senator Booker it had no successor for Huang", "company": "Nvidia", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Nvidia told Senator Booker it reinstated Jensen Huang because there was no obvious successor. That's a significant governance disclosure.", "headline_x": "Nvidia's board told Congress it brought Huang back because there was no one to replace him. Key-man risk at scale.", "why_it_matters": "One of the most strategically important companies in US tech has explicitly told a senator it doesn't have a ready successor for its CEO, which is a governance risk that extends well beyond the boardroom.", "what_happened": "Nvidia's board disclosed to Senator Cory Booker that it reinstated Jensen Huang as CEO because it had no obvious successor prepared to take over.", "implications": ["Key-man risk at Nvidia is now a matter of congressional record, which could invite more regulatory or legislative attention to the company's governance structure.", "For any organization building core AI infrastructure on Nvidia's roadmap, this is a reminder that the company's strategic direction is heavily tied to one person's judgment and vision.", "The disclosure in a political context, rather than an investor context, suggests Nvidia's leadership continuity is being evaluated through a national security and economic competitiveness lens, not just a shareholder value lens."], "implications_short": ["Nvidia's key-man risk is now on the congressional record, not just in investor filings.", "Huang's irreplaceability is a governance issue for a company central to US AI infrastructure."]}, "source_urls": ["https://www.ctvnews.ca/world/article/nvidia-shares-some-details-and-faces-more-questions-on-jensen-huangs-reinstatement-as-ceo/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "42120116", "title": "Chinese chip firms lose $44B after new US export controls", "company": "", "themes": ["competition", "money"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "Chinese chip companies lost $44 billion in market value after the US Senate passed new export controls by unanimous consent.", "headline_x": "US Senate passed chip export controls on a Sunday. Chinese chip firms lost $44B in market cap.", "why_it_matters": "The speed and bipartisan nature of this vote shows chip controls are the one AI-adjacent policy area where Congress is actually moving, and the $44B market reaction shows the industry believes it.", "what_happened": "The US Senate passed a three-bill chip export control package by unanimous consent on a Sunday morning, pulling it from the stalled FY27 defense bill to clear before recess, triggering $44 billion in market cap losses at Chinese chip firms.", "implications": ["Unanimous Sunday-morning passage signals that chip controls enjoy a rare bipartisan consensus that most AI governance debates don't have, making further tightening politically viable.", "The $44B market reaction confirms the controls are being taken seriously as a real constraint on Chinese AI hardware development, not just a diplomatic gesture.", "Accelerating US export controls creates stronger incentives for China to invest heavily in domestic chip production, which may ultimately shape the competitive landscape more than any single restriction."], "implications_short": ["Chip controls are the one AI policy area where Congress is actually moving fast and unanimously.", "A $44B market reaction tells you the industry thinks these controls have teeth."]}, "source_urls": ["https://www.bloomberg.com/news/articles/2026-12-18/singapore-banks-suffer-44-billion-rout-as-ai-lending-fears-grow"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "7effbc32", "title": "Anthropic wants to solve biology with scientists' help", "company": "Anthropic", "themes": ["enterprise", "agi"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Anthropic is recruiting scientists to push Claude into biological research", "headline_x": "Anthropic wants scientists to use Claude to solve biology", "why_it_matters": "If AI labs can embed their models into real scientific workflows, that's where the gap between 'impressive demo' and 'changes how research gets done' finally closes.", "what_happened": "Anthropic is recruiting scientists to apply Claude to biological research challenges, making a direct play for scientific discovery as a flagship use case.", "implications": ["Biology is one of the clearest near-term domains where capable AI could compress years of research into months, so this is a high-stakes bet worth watching.", "Direct collaboration with scientists gives Anthropic a feedback loop that purely consumer-facing products don't, which could meaningfully improve Claude's reasoning in technical domains.", "This move lands at the same time Anthropic is restricting public research on pretraining, so the optics are mixed: closing off some research while opening up others."], "implications_short": ["Real scientific partnerships could finally close the gap between AI capability and practical research impact.", "The timing, alongside Anthropic's research restrictions, makes this worth watching closely."]}, "source_urls": ["https://arstechnica.com/science/2026/12/anthropic-wants-to-solve-biology-it-needs-scientists-help/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "2856a91a", "title": "Muse Glimmer 1.5: best open-weights model under 40B", "company": "SpaceXSI", "themes": ["competition"], "hashtags": ["#AINews", "#TechNews", "#AI"], "share_content": {"headline_linkedin": "SpaceXSI's Muse Glimmer 1.5 is now the best open-weights model under 40B", "headline_x": "Muse Glimmer 1.5 tops every open model under 40B params", "why_it_matters": "For teams that need a capable model they can run locally without sending data to a cloud API, this is the clearest answer right now.", "what_happened": "SpaceXSI released Muse Glimmer 1.5, which scores 31 on Artificial Analysis benchmarks, putting it ahead of every other open-weights model under 40 billion parameters.", "implications": ["Sub-40B models that can run on a single workstation are the right size for most on-prem enterprise deployments, so a clear leader in that bracket has real procurement implications.", "A wide benchmark gap over the next-best model means teams comparing options in this class don't have a close decision to make right now.", "Strong open-weights competition keeps pressure on closed-model providers to justify their pricing, especially for high-volume inference use cases."], "implications_short": ["If you're evaluating local or on-prem models, this is the one to test first.", "Wide gap over competitors means the choice in this size class is straightforward right now."]}, "source_urls": ["https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5", "https://thenewstack.io/meta-muse-glimmer-1-5-local/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "d6edb1c7", "title": "OpenAI floats 'perplexity' as an AI speed limit tool", "company": "OpenAI", "themes": ["agi"], "hashtags": ["#AGI", "#AIResearch", "#MachineLearning"], "share_content": {"headline_linkedin": "OpenAI wants to use 'perplexity' as a metric to govern AI development speed", "headline_x": "OpenAI proposes perplexity as an AI speed limit. Researchers aren't convinced.", "why_it_matters": "If this metric gets taken seriously by regulators, it's one of the first concrete, measurable handles policymakers would have on AI development pace.", "what_happened": "OpenAI proposed perplexity as a governance tool that could trigger waiting periods or regulatory review when AI capability gains cross defined thresholds, though researchers have identified gaps in the approach.", "implications": ["A specific measurable metric shifts AI governance from philosophical debate to something that could actually be codified in law, which is a meaningful step even if the metric is imperfect.", "Researchers flagging blind spots is important: perplexity tracks output predictability, not capability on specific dangerous tasks, so it could miss the capabilities that actually matter most for safety.", "OpenAI putting a concrete proposal on the table positions it favorably in the regulatory conversation compared to labs that haven't offered anything specific."], "implications_short": ["A concrete measurable metric for governance is more useful than vague calls for caution, even if imperfect.", "The blind spots are real and worth understanding before this gets built into policy."]}, "source_urls": ["https://techcrunch.com/2026/12/21/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "d3c78851", "title": "Google's Model Specializer agent fine-tunes on expert data", "company": "Google", "themes": ["enterprise", "agents"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Google's Model Specializer agent fine-tunes AI on your own domain data, adds 11+ benchmark points", "headline_x": "Google's new agent fine-tunes models on expert data. 11+ point benchmark gains.", "why_it_matters": "An agent that handles fine-tuning from your own domain data means organizations can get a genuinely specialized model without needing an ML team to do it.", "what_happened": "Google launched Model Specializer, an agent that fine-tunes models using a domain expert's own data and delivers 11+ point improvements on domain-specific benchmarks.", "implications": ["An 11-point benchmark gain is large enough to change whether a model is usable for high-stakes domain decisions, not just useful for drafting.", "Agent-driven fine-tuning removes the ML engineer bottleneck, which could unlock adoption in enterprises that have deep domain knowledge but no AI team.", "Google is leveraging its infrastructure scale here to compete on a specialization angle where OpenAI and Anthropic don't have an obvious structural advantage."], "implications_short": ["Domain experts fine-tuning their own models without ML support is a genuinely different enterprise value proposition.", "11+ benchmark points is large enough to matter for real decisions, not just demos."]}, "source_urls": ["https://research.google/blog/beyond-the-bottleneck-rapid-ai-prototyping-with-model-specializer/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "8c19ed68", "title": "OpenAI publishes how it built dynamic ChatGPT interfaces", "company": "OpenAI", "themes": ["agents"], "hashtags": ["#AIAgents", "#Automation", "#AI"], "share_content": {"headline_linkedin": "OpenAI published how Intelligent UI generates ChatGPT components dynamically from context", "headline_x": "OpenAI shows how ChatGPT generates its own UI on the fly", "why_it_matters": "If AI systems can compose their own interfaces based on what you're trying to do, that's a different model for software design than anything we've built before.", "what_happened": "OpenAI published technical details on Intelligent UI, the system behind ChatGPT's ability to generate interface components dynamically based on the context of each conversation.", "implications": ["Dynamic UI generation shifts software design from fixed layouts to sets of possible states, which requires a different mental model for how developers build on top of AI platforms.", "Publishing the approach gives developers building ChatGPT-based agents a clearer framework for thinking about context-aware interfaces in their own products.", "This is part of a consistent OpenAI pattern: abstracting more of the complexity into the model itself so less is required from the user to get useful output."], "implications_short": ["Context-driven interfaces are a fundamentally different design paradigm, worth understanding now if you build products.", "Publishing this invites developers to build with the same primitives, which extends OpenAI's ecosystem reach."]}, "source_urls": ["https://openai.com/index/how-we-built-intelligent-ui/"], "ai_image_path": "", "ai_image_filename": ""}, {"id": "f39f1f10", "title": "AI toys collecting kids' voice data with little oversight", "company": "", "themes": ["enterprise"], "hashtags": ["#EnterpriseAI", "#B2B", "#AI"], "share_content": {"headline_linkedin": "Privacy researchers warn AI toys are capturing children's voice data with almost no oversight", "headline_x": "AI toys are recording kids' voices. There's almost no regulation covering it.", "why_it_matters": "Children's voice data is biometric and can't be changed. If it's being collected with no meaningful oversight, the downstream risk is real and long-lasting.", "what_happened": "Privacy researchers flagged that AI-enabled toys are routinely capturing and transmitting children's voice data to third parties, with existing regulations largely unprepared to govern how that data is stored or used.", "implications": ["Children's voice data is biometric and permanent, making it a qualitatively different privacy concern than most adult consumer data collection.", "Toy companies aren't regulated like tech companies, and laws like COPPA predate conversational AI, so there's a genuine legal gap that existing frameworks don't cover.", "Companies in this space face serious liability risk the moment a high-profile incident brings this issue into public view, which history suggests is a matter of when, not if."], "implications_short": ["The regulatory gap is real and the liability exposure for companies in this space is growing.", "One visible incident could trigger fast, sweeping rules, as it has in similar situations."]}, "source_urls": ["https://www.abc.net.au/news/2026-12-20/ai-toys-could-threaten-childhood-privacy/107513550"], "ai_image_path": "", "ai_image_filename": ""}];
+        const ctas = ["What's your take?", "Thoughts?", "How do you see this playing out?", "What does this mean for your work?", "Agree or disagree?", "Is this the right move?", "What's your read on this?"];
+        const hasReplicate = false;
+        let currentStory = null;
+        let currentPlatform = 'linkedin';
+        let currentLength = 'full';
+        let currentImageType = 'none';
+        const isGitHubPages = window.location.hostname.includes('github.io');
+
+        function getImageUrl(story, type) {
+            if (type === 'ai') {
+                if (isGitHubPages && story.ai_image_filename) return 'share-cards/' + story.ai_image_filename;
+                else if (story.ai_image_path) return 'file://' + story.ai_image_path;
+            }
+            return null;
+        }
+
+        function filterByTheme(theme) {
+            document.querySelectorAll('.story-card').forEach(card => {
+                card.classList.toggle('hidden', theme !== 'all' && !card.dataset.themes.includes(theme));
+            });
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function toggleInsight(header) {
+            const insight = header.parentElement;
+            const details = insight.querySelector('.insight-details');
+            details.style.display = details.style.display === 'none' ? 'block' : 'none';
+            insight.classList.toggle('expanded');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+            document.getElementById('copyBtn').textContent = '📋 Copy Text';
+            document.getElementById('copyBtn').classList.remove('copied');
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            document.getElementById('downloadBtn').style.display = 'none';
+            currentImageType = 'none';
+        }
+
+        function setPlatform(platform) {
+            currentPlatform = platform;
+            document.querySelectorAll('.platform-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.platform-btn.' + platform).classList.add('active');
+            document.getElementById('postPreview').className = 'post-preview ' + platform;
+            renderPost();
+        }
+
+        function setLength(length) {
+            currentLength = length;
+            document.querySelectorAll('.length-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderPost();
+        }
+
+        function renderPost() {
+            if (!currentStory || !currentStory.share_content) return;
+            const sc = currentStory.share_content;
+            const hashtags = currentStory.hashtags || [];
+            const cta = ctas[Math.floor(Math.random() * ctas.length)];
+            const headline = currentPlatform === 'linkedin' ? sc.headline_linkedin : sc.headline_x;
+            const implications = currentLength === 'full' ? (sc.implications || []) : (sc.implications_short || []);
+            let html = `<div class="post-headline">${headline || currentStory.title}</div>`;
+            if (currentLength === 'full') html += `<div class="post-news">${sc.what_happened || ''}</div>`;
+            if (implications.length > 0) {
+                html += '<ul class="post-implications">';
+                implications.slice(0, 3).forEach(imp => { html += `<li>${imp}</li>`; });
+                html += '</ul>';
+            }
+            html += `<div class="post-intro">My Take: ${sc.why_it_matters || ''}</div>`;
+            html += `<div class="post-cta">${cta}</div>`;
+            if (hashtags.length > 0) html += `<div class="post-hashtags">${hashtags.join(' ')}</div>`;
+            const sourceUrl = currentStory.source_urls && currentStory.source_urls[0] ? currentStory.source_urls[0] : '';
+            if (sourceUrl) html += `<div class="post-source">Link in comments ⤵️<br>${sourceUrl}</div>`;
+            document.getElementById('postPreview').innerHTML = html;
+        }
+
+        function copyToClipboard() {
+            if (!currentStory || !currentStory.share_content) return;
+            const sc = currentStory.share_content;
+            const hashtags = currentStory.hashtags || [];
+            const cta = document.querySelector('.post-cta')?.textContent || '';
+            const headline = currentPlatform === 'linkedin' ? sc.headline_linkedin : sc.headline_x;
+            const implications = currentLength === 'full' ? (sc.implications || []) : (sc.implications_short || []);
+            let text = (headline || currentStory.title) + '\n\n';
+            if (currentLength === 'full' && sc.what_happened) text += sc.what_happened + '\n\n';
+            if (implications.length > 0) {
+                implications.slice(0, 3).forEach(imp => { text += '→ ' + imp + '\n'; });
+                text += '\n';
+            }
+            text += 'My Take: ' + (sc.why_it_matters || '') + '\n\n';
+            text += cta + '\n\n';
+            if (hashtags.length > 0) text += hashtags.join(' ') + '\n\n';
+            const sourceUrl = currentStory.source_urls && currentStory.source_urls[0] ? currentStory.source_urls[0] : '';
+            if (sourceUrl) text += 'Link in comments ⤵️\n' + sourceUrl;
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => { btn.textContent = '📋 Copy Text'; btn.classList.remove('copied'); }, 2000);
+            });
+        }
+
+        function setImageType(type) {
+            currentImageType = type;
+            document.querySelectorAll('.image-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            const container = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+            const generateBtn = document.getElementById('generateAiBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const aiLoading = document.getElementById('aiLoading');
+            if (type === 'none') { container.style.display = 'none'; downloadBtn.style.display = 'none'; }
+            else if (type === 'ai') {
+                container.style.display = 'block';
+                const aiUrl = getImageUrl(currentStory, 'ai');
+                if (aiUrl) { preview.src = aiUrl; preview.style.display = 'block'; generateBtn.style.display = 'none'; downloadBtn.style.display = 'block'; }
+                else {
+                    preview.style.display = 'none';
+                    generateBtn.style.display = hasReplicate && !isGitHubPages ? 'block' : 'none';
+                    downloadBtn.style.display = 'none';
+                    if (!hasReplicate && !isGitHubPages) { aiLoading.textContent = '⚠️ Replicate API not configured'; aiLoading.style.display = 'block'; }
+                    else if (isGitHubPages) { aiLoading.innerHTML = '💡 Run locally:<br><code style="background:#27272a;padding:4px 8px;border-radius:8px;font-size:0.85em;">python3 ai_news_gatherer.py --generate-ai-image ' + currentStory.id + '</code>'; aiLoading.style.display = 'block'; }
+                }
+            }
+        }
+
+        async function generateAiImage() {
+            if (!currentStory || !hasReplicate) return;
+            document.getElementById('generateAiBtn').style.display = 'none';
+            const aiLoading = document.getElementById('aiLoading');
+            aiLoading.textContent = '⏳ Generating AI image...';
+            aiLoading.style.display = 'block';
+            setTimeout(() => { aiLoading.textContent = '💡 Run: python3 ai_news_gatherer.py --generate-ai-image ' + currentStory.id; }, 2000);
+        }
+
+        function downloadImage() {
+            if (!currentStory) return;
+            let imagePath = '';
+            if (currentImageType === 'ai' && currentStory.ai_image_path) imagePath = currentStory.ai_image_path;
+            if (imagePath) {
+                const link = document.createElement('a');
+                link.href = 'file://' + imagePath;
+                link.download = 'share-image-' + currentStory.id + '.png';
+                link.click();
+            }
+        }
+
+        function openShareModal(storyId) {
+            currentStory = stories.find(s => s.id === storyId);
+            if (!currentStory) return;
+            currentImageType = 'none';
+            document.querySelectorAll('.image-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.image-btn').classList.add('active');
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            document.getElementById('downloadBtn').style.display = 'none';
+            const aiBtn = document.getElementById('aiImageBtn');
+            if (!hasReplicate) { aiBtn.disabled = true; aiBtn.title = 'Replicate API not configured'; }
+            document.getElementById('shareModal').classList.add('active');
+            renderPost();
+        }
+
+        function filterTools(category) {
+            document.querySelectorAll('.tool-item').forEach(item => {
+                item.style.display = (category === 'all' || item.dataset.toolCategory === category) ? 'flex' : 'none';
+            });
+            document.querySelectorAll('.tool-filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Animate cards
+        document.querySelectorAll('.card').forEach((card, i) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => { card.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'; card.style.opacity = '1'; card.style.transform = 'translateY(0)'; }, i * 100);
+        });
+    </script>
+</body>
+</html>
